@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#121615"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="예담우 실시간 원육 영상 분석 및 학습용 사례 기록 도구"><title>예담우 원육 스캐너</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="brand"><span class="brandmark">예</span><div><b>예담우</b><small>MEAT LAB</small></div></div><span class="version">연구용 프로토타입</span></header>
+<main>
+<div class="intro"><div><p class="eyebrow">YEDAMWOO · VISION</p><h1>원육 스캐너</h1><p>카메라를 비추고 원육의 특징을 분석하세요.</p></div><div class="privacy">● 기기 내 분석</div></div>
+<nav class="tabs" aria-label="메뉴"><button class="tab active" data-page="scan">실시간 분석</button><button class="tab" data-page="samples">학습 데이터 <span id="sampleCount">0</span></button><button class="tab" data-page="history">분석 기록</button></nav>
+<section id="scan" class="page">
+<div class="workspace">
+<div class="scanner card">
+<div class="sectionhead"><h2>카메라</h2><span class="status" id="cameraStatus">대기 중</span></div>
+<div class="view" id="view">
+<video id="video" autoplay muted playsinline></video><img id="photo" alt="분석할 원육 이미지"><canvas id="mask" aria-hidden="true"></canvas>
+<div class="guide" aria-hidden="true"><i></i><i></i><i></i><i></i><span>원육 단면을 프레임 안에 맞춰 주세요</span></div>
+<div class="empty" id="placeholder"><div class="cameraIcon"><span></span></div><strong>카메라를 시작하세요</strong><p>후면 카메라로 원육을 비추면<br>측정값이 자동으로 갱신됩니다.</p><button id="startMain" class="primary">카메라 시작</button></div>
+<div class="viewbadge" id="viewbadge" hidden>● LIVE</div>
+</div>
+<div class="controls"><button id="cameraToggle" class="primary">카메라 시작</button><button id="flip" class="secondary" disabled>카메라 전환</button><label class="secondary filelabel">이미지 불러오기<input type="file" id="upload" accept="image/*"></label></div>
+<div class="options"><label><input type="checkbox" id="showMask"> 밝은 영역 표시</label><button id="pause" class="plain" disabled>분석 일시정지</button></div>
+<div id="message" class="notice" role="status">카메라가 꺼져 있습니다. 카메라 권한을 허용해 주세요.</div>
+</div>
+<div class="analysis card">
+<div class="sectionhead"><h2>분석 결과</h2><span class="status" id="analysisStatus">분석 전</span></div>
+<div class="result"><div class="resulttop"><div><div class="label">밝은 지방 후보 면적 비율</div><div class="metric"><span id="fat">—</span><small>%</small></div></div><div class="ring" id="ring"><div id="ringLabel">—</div></div></div>
+<div class="meter"><div id="fatBar"></div></div><p class="muted">고기색과 밝은 영역을 구분한 영상 지표입니다. 실제 근내지방 함량이나 공식 등급은 아닙니다.</p></div>
+<div class="featuregrid"><div><span>고기 후보 포함률</span><strong id="coverage">—</strong></div><div><span>영상 품질</span><strong id="quality">—</strong></div></div>
+<div class="divider"></div><div class="sectionhead small"><h2>사례 기반 추정</h2><span class="status neutral" id="modelStatus">미학습</span></div>
+<div class="predgrid"><div><span>예상 부위</span><strong id="part">—</strong></div><div><span>예상 육질등급</span><strong id="grade">—</strong></div><div><span>예상 근내지방도</span><strong id="score">—</strong></div></div>
+<p class="muted" id="predictionInfo">검증된 원육 사례를 등록하면 영상 특징이 비슷한 사례를 참고하여 추정합니다.</p>
+<div class="actions"><button id="saveScan" class="secondary" disabled>분석 기록 저장</button><button id="addSample" class="primary" disabled>정답 사례 등록</button></div>
+<div class="warning"><b>공식 등급 판정용이 아닙니다.</b> 조명, 반사, 외부 지방, 촬영 위치에 따라 수치가 달라질 수 있습니다. 비교 시 같은 조건에서 원육 단면만 비춰 주세요.</div>
+</div>
+</div>
+</section>
+<section id="samples" class="page" hidden>
+<div class="card panel"><div class="sectionhead"><h2>검증 사례 관리</h2><span class="status neutral" id="trainingStatus">0개 등록</span></div><p class="muted">실제 부위와 등급을 알고 있는 원육을 등록하세요. 서로 다른 이력번호의 사례가 모이면 기기 내 유사도 분석에 사용됩니다.</p><div class="data-actions"><button id="goScan" class="primary">스캔해서 사례 추가</button><button id="exportSamples" class="secondary">사례 JSON 내보내기</button><label class="secondary filelabel">JSON 가져오기<input id="importSamples" type="file" accept=".json,application/json"></label></div><div class="list" id="sampleList"></div></div>
+</section>
+<section id="history" class="page" hidden>
+<div class="card panel"><div class="sectionhead"><h2>분석 기록</h2><button id="exportHistory" class="secondary">CSV 내보내기</button></div><p class="muted">저장한 분석은 이 브라우저에만 보관됩니다. 다른 기기로 자동 동기화되지 않습니다.</p><div class="list" id="historyList"></div></div>
+</section>
+<footer>예담우 원육 분석 연구 도구 <span>·</span> 카메라 영상은 외부로 전송하지 않습니다.</footer>
+</main>
+<dialog id="sampleDialog"><form id="sampleForm"><div class="sectionhead"><h2>검증 사례 등록</h2><button type="button" id="closeDialog" class="plain">닫기</button></div><div class="dialog-preview"><img id="samplePreview" alt="등록할 원육"><div><span class="label">현재 영상 지표</span><strong id="sampleFat">—</strong><p class="muted">확인된 정답만 입력하세요.</p></div></div><label>실제 부위<select id="inputPart" required><option value="">부위 선택</option></select></label><div class="formgrid"><label>공식 육질등급<select id="inputGrade" required><option value="">선택</option><option>1++</option><option>1+</option><option>1</option><option>2</option><option>3</option><option value="미확인">미확인</option></select></label><label>근내지방도<select id="inputScore"><option value="">미확인</option></select></label></div><label>이력번호 또는 원육 식별번호<input id="inputBatch" placeholder="동일 개체를 구분할 식별값" maxlength="50" required></label><label>메모 (선택)<input id="inputNote" placeholder="촬영 환경, 절단 위치 등" maxlength="120"></label><p class="muted">공식 점수는 등급판정확인서에서 확인하세요. 미확인 값은 학습에 사용하지 않습니다.</p><div class="actions"><button type="button" class="secondary" id="cancelDialog">취소</button><button class="primary" type="submit">사례 저장</button></div></form></dialog>
+<div id="toast" role="status" hidden></div><canvas id="work" width="128" height="128" hidden></canvas>
+<script src="app.js"></script>
+</body></html>
