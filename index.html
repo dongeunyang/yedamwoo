@@ -3,12 +3,16 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#121615"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="description" content="예담우 실시간 원육 영상 분석 및 학습용 사례 기록 도구"><title>예담우 원육 스캐너</title>
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <header class="top"><div class="brand"><span class="brandmark">예</span><div><b>예담우</b><small>MEAT LAB</small></div></div><span class="version">연구용 프로토타입</span></header>
 <main>
-<div class="intro"><div><p class="eyebrow">YEDAMWOO · VISION</p><h1>원육 스캐너</h1><p>카메라를 비추고 원육의 특징을 분석하세요.</p></div><div class="privacy">● 기기 내 분석</div></div>
+<div class="intro"><div><p class="eyebrow">YEDAMWOO · VISION</p><h1>원육 스캐너</h1><p>카메라를 비추고 원육의 특징을 분석하세요.</p></div><div class="privacy" id="topCloud">● 기기 내 분석</div></div>
+<section class="cloudbar card" aria-label="공용 데이터 연결">
+<div><div class="sectionhead"><h2>공용 학습 데이터</h2><span id="cloudStatus" class="status">미연결</span></div><p id="cloudMessage" class="muted" role="status">Supabase 연결 후 직원 계정으로 로그인하면 검증 사례를 공유할 수 있습니다.</p></div>
+<div class="cloudactions"><button class="secondary" id="cloudSettings">연결 설정</button><button class="primary" id="cloudLogin" disabled>직원 로그인</button><button class="secondary" id="cloudLogout" hidden>로그아웃</button></div>
+</section>
 <nav class="tabs" aria-label="메뉴"><button class="tab active" data-page="scan">실시간 분석</button><button class="tab" data-page="samples">학습 데이터 <span id="sampleCount">0</span></button><button class="tab" data-page="history">분석 기록</button></nav>
 <section id="scan" class="page">
 <div class="workspace">
@@ -38,14 +42,30 @@
 </div>
 </section>
 <section id="samples" class="page" hidden>
-<div class="card panel"><div class="sectionhead"><h2>검증 사례 관리</h2><span class="status neutral" id="trainingStatus">0개 등록</span></div><p class="muted">실제 부위와 등급을 알고 있는 원육을 등록하세요. 서로 다른 이력번호의 사례가 모이면 기기 내 유사도 분석에 사용됩니다.</p><div class="data-actions"><button id="goScan" class="primary">스캔해서 사례 추가</button><button id="exportSamples" class="secondary">사례 JSON 내보내기</button><label class="secondary filelabel">JSON 가져오기<input id="importSamples" type="file" accept=".json,application/json"></label></div><div class="list" id="sampleList"></div></div>
+<div class="card panel"><div class="sectionhead"><h2>검증 사례 관리</h2><span class="status neutral" id="trainingStatus">0개 등록</span></div><p class="muted">실제 부위와 등급을 알고 있는 원육을 등록하세요. 로그인하면 직원들이 공유하는 검증 사례까지 반영해 추정합니다.</p><div class="cloudstats"><div><span>내 기기 보관</span><strong id="localCount">0</strong></div><div><span>공용 DB</span><strong id="sharedCount">—</strong></div><div><span>미업로드</span><strong id="pendingCount">—</strong></div></div>
+<div class="data-actions cloud-tools"><button id="syncNow" class="primary" disabled>공용 데이터 새로고침</button><button id="migrateLocal" class="secondary" disabled>기존 기기 데이터 업로드</button><button id="exportCloud" class="secondary" disabled>공용 데이터 JSON 내보내기</button></div><p id="syncDetail" class="muted" role="status">기존 기록은 자동 삭제되지 않습니다. 최초 연결 후 업로드 버튼을 눌러 주세요.</p>
+<div class="data-actions"><button id="goScan" class="primary">스캔해서 사례 추가</button><button id="exportSamples" class="secondary">사례 JSON 내보내기</button><label class="secondary filelabel">JSON 가져오기<input id="importSamples" type="file" accept=".json,application/json"></label></div><div class="list" id="sampleList"></div><button type="button" id="moreSamples" class="secondary" hidden>더 보기</button></div>
 </section>
 <section id="history" class="page" hidden>
 <div class="card panel"><div class="sectionhead"><h2>분석 기록</h2><button id="exportHistory" class="secondary">CSV 내보내기</button></div><p class="muted">저장한 분석은 이 브라우저에만 보관됩니다. 다른 기기로 자동 동기화되지 않습니다.</p><div class="list" id="historyList"></div></div>
 </section>
-<footer>예담우 원육 분석 연구 도구 <span>·</span> 카메라 영상은 외부로 전송하지 않습니다.</footer>
+<footer>예담우 원육 분석 연구 도구 <span>·</span> 실시간 영상은 기기에서 분석하며, 등록한 정답 사례 이미지만 로그인 시 공용 서버에 저장됩니다.</footer>
 </main>
-<dialog id="sampleDialog"><form id="sampleForm"><div class="sectionhead"><h2>검증 사례 등록</h2><button type="button" id="closeDialog" class="plain">닫기</button></div><div class="dialog-preview"><img id="samplePreview" alt="등록할 원육"><div><span class="label">현재 영상 지표</span><strong id="sampleFat">—</strong><p class="muted">확인된 정답만 입력하세요.</p></div></div><label>실제 부위<select id="inputPart" required><option value="">부위 선택</option></select></label><div class="formgrid"><label>공식 육질등급<select id="inputGrade" required><option value="">선택</option><option>1++</option><option>1+</option><option>1</option><option>2</option><option>3</option><option value="미확인">미확인</option></select></label><label>근내지방도<select id="inputScore"><option value="">미확인</option></select></label></div><label>이력번호 또는 원육 식별번호<input id="inputBatch" placeholder="동일 개체를 구분할 식별값" maxlength="50" required></label><label>메모 (선택)<input id="inputNote" placeholder="촬영 환경, 절단 위치 등" maxlength="120"></label><p class="muted">공식 점수는 등급판정확인서에서 확인하세요. 미확인 값은 학습에 사용하지 않습니다.</p><div class="actions"><button type="button" class="secondary" id="cancelDialog">취소</button><button class="primary" type="submit">사례 저장</button></div></form></dialog>
+<dialog id="sampleDialog"><form id="sampleForm"><div class="sectionhead"><h2>검증 사례 등록</h2><button type="button" id="closeDialog" class="plain">닫기</button></div><div class="dialog-preview"><img id="samplePreview" alt="등록할 원육"><div><span class="label">현재 영상 지표</span><strong id="sampleFat">—</strong><p class="muted">확인된 정답만 입력하세요.</p></div></div><label>실제 부위<select id="inputPart" required><option value="">부위 선택</option></select></label><div class="formgrid"><label>공식 육질등급<select id="inputGrade" required><option value="">선택</option><option>1++</option><option>1+</option><option>1</option><option>2</option><option>3</option><option value="미확인">미확인</option></select></label><label>근내지방도<select id="inputScore"><option value="">미확인</option></select></label></div><label>이력번호 또는 원육 식별번호<input id="inputBatch" placeholder="동일 개체를 구분할 식별값" maxlength="50" required></label><label>메모 (선택)<input id="inputNote" placeholder="촬영 환경, 절단 위치 등" maxlength="120"></label><p class="muted">공식 점수는 등급판정확인서에서 확인하세요. 미확인 값은 학습에 사용하지 않습니다.</p><p class="notice" id="sampleDestination">기기 내 저장</p><div class="actions"><button type="button" class="secondary" id="cancelDialog">취소</button><button class="primary" id="saveSampleButton" type="submit">사례 저장</button></div></form></dialog>
+<dialog id="configDialog"><form id="configForm"><div class="sectionhead"><h2>Supabase 연결 설정</h2><button type="button" class="plain" id="configClose">닫기</button></div>
+<p class="muted">프로젝트의 Connect 화면에서 URL과 Publishable key를 복사하세요. Secret 또는 service_role 키는 절대 입력하지 마세요.</p>
+<label>Project URL<input type="url" id="configUrl" placeholder="https://xxxx.supabase.co" autocomplete="off" required></label>
+<label>Publishable key<input id="configKey" placeholder="sb_publishable_..." autocomplete="off" required></label>
+<p class="muted" id="configHint">이 설정은 현재 브라우저에 저장됩니다. 모든 직원에게 적용하려면 GitHub의 supabase-config.js를 수정하세요.</p>
+<p class="notice warn" id="configError" hidden></p>
+<div class="actions"><button type="button" class="secondary" id="configCancel">취소</button><button class="primary" type="submit" id="configSave">연결 저장</button></div></form></dialog>
+<dialog id="loginDialog"><form id="loginForm"><div class="sectionhead"><h2>직원 로그인</h2><button type="button" class="plain" id="loginClose">닫기</button></div><p class="muted">관리자가 Supabase에 등록한 직원 계정을 입력하세요.</p>
+<label>이메일<input type="email" id="loginEmail" autocomplete="username" required></label><label>비밀번호<input type="password" id="loginPassword" autocomplete="current-password" required></label><p class="notice warn" id="loginError" hidden></p>
+<div class="actions"><button class="primary" type="submit" id="loginSubmit">로그인</button></div></form></dialog>
+<dialog id="imageDialog"><div class="sectionhead"><h2>저장된 원육 이미지</h2><button class="plain" type="button" id="imageClose">닫기</button></div><img id="remoteImage" alt="저장된 원육" class="remoteImage"><p id="imageInfo" class="muted"></p><button id="imageDownload" class="secondary">이미지 다운로드</button></dialog>
 <div id="toast" role="status" hidden></div><canvas id="work" width="128" height="128" hidden></canvas>
-<script src="app.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="supabase-config.js?v=2"></script>
+<script defer src="app.js?v=2"></script>
+<script defer src="cloud.js?v=2"></script>
 </body></html>
